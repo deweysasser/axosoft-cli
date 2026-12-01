@@ -57,7 +57,7 @@ func generateState() (string, error) {
 }
 
 // Authenticate runs the OAuth browser flow and returns a saved token.
-func Authenticate(baseURL, clientID string) error {
+func Authenticate(baseURL, clientID, clientSecret string) error {
 	baseURL = strings.TrimRight(baseURL, "/")
 
 	state, err := generateState()
@@ -143,7 +143,7 @@ func Authenticate(baseURL, clientID string) error {
 	}
 
 	// Exchange code for token
-	token, err := exchangeCode(baseURL, clientID, code, redirectURI)
+	token, err := exchangeCode(baseURL, clientID, clientSecret, code, redirectURI)
 	if err != nil {
 		return err
 	}
@@ -185,7 +185,7 @@ func PasswordAuth(baseURL, clientID, clientSecret, username, password string) er
 	return Save(tokenResp.toToken(baseURL))
 }
 
-func exchangeCode(baseURL, clientID, code, redirectURI string) (*Token, error) {
+func exchangeCode(baseURL, clientID, clientSecret, code, redirectURI string) (*Token, error) {
 	tokenURL := baseURL + "/api/oauth2/token"
 
 	data := url.Values{
@@ -193,6 +193,9 @@ func exchangeCode(baseURL, clientID, code, redirectURI string) (*Token, error) {
 		"code":         {code},
 		"client_id":    {clientID},
 		"redirect_uri": {redirectURI},
+	}
+	if clientSecret != "" {
+		data.Set("client_secret", clientSecret)
 	}
 
 	resp, err := authClient.PostForm(tokenURL, data)

@@ -35,5 +35,8 @@ func (cmd *LoginCmd) Run(options *Options) error {
 	if options.ClientID == "" {
 		return fmt.Errorf("--client-id or AXOSOFT_CLIENT_ID is required")
 	}
-	return auth.Authenticate(options.BaseURL, options.ClientID)
+	if cmd.ClientSecret == "" {
+		return fmt.Errorf("--client-secret or AXOSOFT_CLIENT_SECRET is required")
+	}
+	return auth.Authenticate(options.BaseURL, options.ClientID, cmd.ClientSecret)
 }

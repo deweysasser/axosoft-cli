@@ -68,6 +68,7 @@ func TestExchangeCode_Success(t *testing.T) {
 		require.NoError(t, r.ParseForm())
 		assert.Equal(t, "authorization_code", r.Form.Get("grant_type"))
 		assert.Equal(t, "test-code", r.Form.Get("code"))
+		assert.Equal(t, "client-secret", r.Form.Get("client_secret"))
 
 		json.NewEncoder(w).Encode(tokenResponse{
 			AccessToken: "new-access-token",
@@ -76,7 +77,7 @@ func TestExchangeCode_Success(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	token, err := exchangeCode(srv.URL, "client-id", "test-code", "http://localhost/callback")
+	token, err := exchangeCode(srv.URL, "client-id", "client-secret", "test-code", "http://localhost/callback")
 	require.NoError(t, err)
 	assert.Equal(t, "new-access-token", token.AccessToken)
 	assert.False(t, token.ExpiresAt.IsZero())
@@ -89,7 +90,7 @@ func TestExchangeCode_ServerError(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, err := exchangeCode(srv.URL, "client-id", "bad-code", "http://localhost/callback")
+	_, err := exchangeCode(srv.URL, "client-id", "client-secret", "bad-code", "http://localhost/callback")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "400")
 	assert.Contains(t, err.Error(), "invalid_grant")
@@ -101,7 +102,7 @@ func TestExchangeCode_MalformedJSON(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, err := exchangeCode(srv.URL, "client-id", "code", "http://localhost/callback")
+	_, err := exchangeCode(srv.URL, "client-id", "client-secret", "code", "http://localhost/callback")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "parsing token response")
 }
