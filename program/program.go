@@ -32,6 +32,8 @@ type Options struct {
 	Releases ReleasesCmd `cmd:"" help:"List releases"`
 	Items    ItemsCmd    `cmd:"" help:"List work items"`
 	Item     ItemCmd     `cmd:"" help:"Get a single work item"`
+
+	Transition TransitionCmd `cmd:"" help:"Move a work item to a new workflow step"`
 }
 
 // Parse calls the CLI parsing routines

@@ -20,16 +20,19 @@ func (c *Client) GetWorkflowSteps(ctx context.Context, itemType string, id int) 
 	return result.Data, nil
 }
 
-// TransitionItem moves an item to a new workflow step.
+// TransitionItem moves an item to a new workflow step by updating the item's
+// workflow_step field. The {type}/{id}/workflow_steps route is read-only.
 func (c *Client) TransitionItem(ctx context.Context, itemType string, id int, stepID int) error {
 	typePath, err := itemTypePath(itemType)
 	if err != nil {
 		return err
 	}
-	path := fmt.Sprintf("%s/%d/workflow_steps", typePath, id)
+	path := fmt.Sprintf("%s/%d", typePath, id)
 
-	body := map[string]int{
-		"step_id": stepID,
+	body := map[string]any{
+		"item": map[string]any{
+			"workflow_step": map[string]int{"id": stepID},
+		},
 	}
 
 	if err := c.post(ctx, path, body, nil); err != nil {

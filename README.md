@@ -28,7 +28,7 @@ You need an OAuth client ID from your Axosoft instance before authenticating. To
 2. Go to **Tools > System Options > Axosoft API Settings**
 3. Enable the API if it isn't already
 4. Click **Manage API Keys** and create a new application
-5. Copy the **Client ID** (and **Client Secret** if using the password grant flow)
+5. Copy the **Client ID** and **Client Secret** (both are required for either flow)
 
 For the browser OAuth flow, set the redirect URI to `http://localhost` (the CLI picks a random port at runtime).
 
@@ -41,6 +41,7 @@ Opens a browser for interactive login.
 ```bash
 export AXOSOFT_URL=https://example.axosoft.com
 export AXOSOFT_CLIENT_ID=your-client-id
+export AXOSOFT_CLIENT_SECRET=your-client-secret
 
 axosoft-cli login
 ```
