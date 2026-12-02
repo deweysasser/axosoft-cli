@@ -119,12 +119,18 @@ func TestGetWorkflowSteps(t *testing.T) {
 
 func TestTransitionItem(t *testing.T) {
 	client, _ := testServer(t, func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, "/api/v5/defects/5/workflow_steps", r.URL.Path)
+		assert.Equal(t, "/api/v5/defects/5", r.URL.Path)
 		assert.Equal(t, http.MethodPost, r.Method)
 
-		var body map[string]float64
-		json.NewDecoder(r.Body).Decode(&body)
-		assert.Equal(t, float64(200), body["step_id"])
+		var body struct {
+			Item struct {
+				WorkflowStep struct {
+					ID int `json:"id"`
+				} `json:"workflow_step"`
+			} `json:"item"`
+		}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		assert.Equal(t, 200, body.Item.WorkflowStep.ID)
 
 		w.WriteHeader(http.StatusOK)
 	})
